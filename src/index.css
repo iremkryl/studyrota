@@ -1,0 +1,195 @@
+/* Tasarım tokenları */
+:root {
+  /* Yüzey renkleri */
+  --bg-canvas: #f4f1ec;
+  --bg-surface: #ffffff;
+  --bg-subtle: #eae5dc;
+  --bg-sidebar: #162b32;
+  --bg-sidebar-hover: #213d46;
+
+  /* Metin renkleri */
+  --text-primary: #1a262b;
+  --text-secondary: #53636a;
+  --text-muted: #78868c;
+  --text-on-dark: #f4f1ec;
+  --text-on-dark-muted: #a6bcc3;
+
+  /* Ana vurgu ve durum renkleri */
+  --color-primary: #1f5b68;
+  --color-primary-hover: #174650;
+  --color-primary-soft: #e2eff1;
+
+  --color-success: #2e6f56;
+  --color-success-soft: #e4f2ec;
+
+  --color-warning: #b06a14;
+  --color-warning-soft: #fbf0df;
+
+  --color-danger: #b34233;
+  --color-danger-soft: #fbe9e6;
+
+  --color-info: #476270;
+  --color-info-soft: #e8eef1;
+
+  /* Ders renk paleti */
+  --course-petrol: #1f5b68;
+  --course-sage: #2e6f56;
+  --course-amber: #b06a14;
+  --course-terracotta: #b34233;
+  --course-indigo: #44528a;
+  --course-plum: #7b4a6e;
+
+  /* Kenarlık, köşe ve gölge */
+  --border-light: #e2dcd2;
+  --border-strong: #cdc5b8;
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 16px;
+  --radius-pill: 999px;
+  --shadow-sm: 0 1px 2px rgba(22, 43, 50, 0.05);
+  --shadow-md: 0 8px 24px rgba(22, 43, 50, 0.08);
+  --shadow-lg: 0 20px 44px rgba(22, 43, 50, 0.14);
+
+  /* Tipografi ve ölçüler */
+  --font-sans: 'Plus Jakarta Sans', 'Segoe UI', system-ui, sans-serif;
+  --font-mono: 'JetBrains Mono', Consolas, monospace;
+  --sidebar-width: 248px;
+  --topbar-height: 70px;
+  --transition-fast: 160ms ease;
+}
+
+/* Temel sıfırlama */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#root {
+  min-height: 100%;
+  margin: 0;
+}
+
+body {
+  font-family: var(--font-sans);
+  background-color: var(--bg-canvas);
+  color: var(--text-primary);
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+}
+
+button,
+input,
+select,
+textarea {
+  font: inherit;
+  color: inherit;
+}
+
+button {
+  cursor: pointer;
+}
+
+button:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 2px;
+}
+
+/* Hizalı rakam sınıfı */
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+  font-family: var(--font-mono);
+}
+
+/* Aşama 1 kurulum önizlemesi */
+.stage-preview {
+  min-height: 100vh;
+  display: grid;
+  place-items: center;
+  padding: 32px 16px;
+}
+
+.stage-card {
+  width: min(720px, 100%);
+  background-color: var(--bg-surface);
+  border: 1px solid var(--border-light);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-md);
+  overflow: hidden;
+}
+
+.stage-header {
+  background-color: var(--bg-sidebar);
+  color: var(--text-on-dark);
+  padding: 28px 32px;
+}
+
+.stage-badge {
+  display: inline-block;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  padding: 4px 10px;
+  border-radius: var(--radius-pill);
+  background-color: rgba(244, 241, 236, 0.14);
+  color: var(--text-on-dark);
+  margin-bottom: 12px;
+}
+
+.stage-header h1 {
+  margin: 0 0 6px;
+  font-size: 28px;
+  letter-spacing: -0.02em;
+}
+
+.stage-header p {
+  margin: 0;
+  color: var(--text-on-dark-muted);
+  font-size: 14px;
+}
+
+.stage-body {
+  padding: 28px 32px;
+}
+
+.stage-note {
+  margin: 0 0 20px;
+  color: var(--text-secondary);
+  font-size: 14px;
+}
+
+.swatch-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+  gap: 12px;
+}
+
+.swatch {
+  border: 1px solid var(--border-light);
+  border-radius: var(--radius-md);
+  padding: 10px;
+  background-color: var(--bg-canvas);
+}
+
+.swatch-color {
+  height: 44px;
+  border-radius: var(--radius-sm);
+  margin-bottom: 8px;
+}
+
+.swatch-name {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.swatch-hex {
+  font-size: 11px;
+  color: var(--text-muted);
+}
