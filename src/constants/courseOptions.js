@@ -15,14 +15,14 @@ export const COURSE_PRIORITIES = [
   { value: 'low', label: 'Düşük', tone: 'info' },
 ];
 
-// Ders kartı renk paleti
+// Ders etiket renk paleti
 export const COURSE_COLOR_OPTIONS = [
-  { token: 'petrol', label: 'Petrol', hex: '#1f5b68' },
-  { token: 'sage', label: 'Adaçayı', hex: '#2e6f56' },
-  { token: 'amber', label: 'Kehribar', hex: '#b06a14' },
-  { token: 'terracotta', label: 'Kiremit', hex: '#b34233' },
-  { token: 'indigo', label: 'Lacivert', hex: '#44528a' },
-  { token: 'plum', label: 'Mürdüm', hex: '#7b4a6e' },
+  { token: 'petrol', label: 'Mavi', hex: '#2563eb' },
+  { token: 'sage', label: 'Yeşil', hex: '#16a34a' },
+  { token: 'amber', label: 'Turuncu', hex: '#d97706' },
+  { token: 'terracotta', label: 'Kırmızı', hex: '#dc2626' },
+  { token: 'indigo', label: 'Lacivert', hex: '#4338ca' },
+  { token: 'plum', label: 'Mor', hex: '#7c3aed' },
 ];
 
 export function getPriorityMeta(priorityValue) {

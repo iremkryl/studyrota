@@ -1,0 +1,346 @@
+/* Derslerim sayfası */
+.courses-page {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.filters-panel {
+  padding: 16px 18px;
+}
+
+.filters-grid {
+  display: grid;
+  grid-template-columns: minmax(220px, 1.5fr) repeat(3, minmax(145px, 1fr));
+  gap: 12px;
+}
+
+.filter-field {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-secondary);
+}
+
+.filter-field input,
+.filter-field select {
+  width: 100%;
+  border: 1px solid var(--border-strong);
+  background-color: var(--bg-canvas);
+  color: var(--text-primary);
+  border-radius: var(--radius-md);
+  padding: 8px 11px;
+  font-size: 13.5px;
+  font-weight: 500;
+}
+
+.filter-field input::placeholder {
+  color: var(--text-muted);
+}
+
+.filters-meta-row {
+  margin-top: 12px;
+  padding-top: 10px;
+  border-top: 1px solid var(--border-light);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.filters-count {
+  font-size: 12.5px;
+  color: var(--text-muted);
+}
+
+/* Küçük ve metin butonlar */
+.btn-sm {
+  padding: 7px 12px;
+  font-size: 12.5px;
+}
+
+.btn-ghost-danger {
+  background-color: transparent;
+  color: var(--color-danger);
+  border-color: rgba(179, 66, 51, 0.3);
+}
+
+.btn-ghost-danger:hover:not(:disabled) {
+  background-color: var(--color-danger-soft);
+}
+
+.btn-text {
+  border: none;
+  background: transparent;
+  color: var(--color-primary);
+  font-size: 12.5px;
+  font-weight: 600;
+  padding: 2px 4px;
+}
+
+.btn-text:hover {
+  text-decoration: underline;
+}
+
+/* Ders kart ızgarası */
+.courses-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(310px, 1fr));
+  gap: 16px;
+}
+
+.course-card {
+  background-color: var(--bg-surface);
+  border: 1px solid var(--border-light);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-sm);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  transition: box-shadow var(--transition-fast), border-color var(--transition-fast);
+}
+
+.course-card:hover {
+  border-color: var(--border-strong);
+  box-shadow: var(--shadow-md);
+}
+
+.course-card-accent {
+  height: 5px;
+  background-color: var(--course-accent, var(--color-primary));
+}
+
+.course-card-body {
+  padding: 18px 20px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  flex: 1;
+}
+
+.course-card-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.course-code {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--course-accent, var(--color-primary));
+  background-color: var(--bg-subtle);
+  padding: 4px 9px;
+  border-radius: var(--radius-sm);
+}
+
+.course-top-badges {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.course-title {
+  margin: 2px 0 0;
+  font-size: 17px;
+  font-weight: 700;
+  letter-spacing: -0.015em;
+  line-height: 1.3;
+}
+
+.course-instructor {
+  margin: 0;
+  font-size: 13px;
+  color: var(--text-secondary);
+}
+
+.course-meta-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+  font-size: 12.5px;
+  color: var(--text-muted);
+}
+
+.meta-dot {
+  color: var(--border-strong);
+}
+
+.course-score-box {
+  margin-top: 2px;
+  padding: 12px 14px;
+  border-radius: var(--radius-md);
+  background-color: var(--bg-canvas);
+  border: 1px solid var(--border-light);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.course-score-label {
+  display: block;
+  font-size: 11px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--text-muted);
+  margin-bottom: 4px;
+}
+
+.course-score-value {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 22px;
+  font-weight: 600;
+  line-height: 1.1;
+}
+
+.course-target-box {
+  text-align: right;
+}
+
+.course-target-box strong {
+  font-size: 18px;
+  color: var(--text-primary);
+}
+
+.course-target-note {
+  margin: 2px 0 0;
+  font-size: 12.5px;
+  color: var(--text-secondary);
+}
+
+.course-weight-note {
+  margin: 0;
+  padding: 7px 10px;
+  border-radius: var(--radius-sm);
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.course-weight-muted {
+  background-color: var(--bg-subtle);
+  color: var(--text-secondary);
+}
+
+.course-weight-warning {
+  background-color: var(--color-warning-soft);
+  color: var(--color-warning);
+}
+
+.course-weight-danger {
+  background-color: var(--color-danger-soft);
+  color: var(--color-danger);
+}
+
+.course-card-footer {
+  padding: 12px 20px;
+  border-top: 1px solid var(--border-light);
+  background-color: #faf8f5;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.course-footer-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+/* Modal form düzeni */
+.form-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 14px;
+}
+
+.form-field {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--text-secondary);
+}
+
+.form-field-full {
+  grid-column: 1 / -1;
+}
+
+.form-field input,
+.form-field select,
+.form-field textarea {
+  width: 100%;
+  border: 1px solid var(--border-strong);
+  background-color: var(--bg-surface);
+  color: var(--text-primary);
+  border-radius: var(--radius-md);
+  padding: 9px 12px;
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.form-field input:focus,
+.form-field select:focus,
+.form-field textarea:focus {
+  border-color: var(--color-primary);
+}
+
+.form-error {
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--color-danger);
+}
+
+.color-picker {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 40px;
+  flex-wrap: wrap;
+}
+
+.color-swatch-btn {
+  width: 28px;
+  height: 28px;
+  border-radius: var(--radius-pill);
+  border: 2px solid transparent;
+  padding: 0;
+  transition: transform var(--transition-fast);
+}
+
+.color-swatch-btn:hover {
+  transform: scale(1.08);
+}
+
+.color-swatch-selected {
+  box-shadow: 0 0 0 2px #ffffff, 0 0 0 4px var(--text-primary);
+}
+
+/* Responsive ayarlar */
+@media (max-width: 960px) {
+  .filters-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (max-width: 600px) {
+  .filters-grid,
+  .form-grid,
+  .courses-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .course-card-footer {
+    flex-wrap: wrap;
+  }
+}
