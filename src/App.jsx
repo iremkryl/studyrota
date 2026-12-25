@@ -1,97 +1,217 @@
-import { useState } from 'react';
-import { GRADING_SCALES } from './constants/gradingScales.js';
+import { useEffect, useState } from 'react';
+import Sidebar from './components/layout/Sidebar.jsx';
+import TopBar from './components/layout/TopBar.jsx';
+import StatCard from './components/common/StatCard.jsx';
+import ProgressBar from './components/common/ProgressBar.jsx';
+import StatusBadge from './components/common/StatusBadge.jsx';
+import ConfirmDialog from './components/common/ConfirmDialog.jsx';
+import EmptyState from './components/common/EmptyState.jsx';
+import { getGradingScaleById } from './constants/gradingScales.js';
 import { createSampleData } from './constants/sampleData.js';
 import {
-  calculateCourseMetrics,
   calculateTermSummary,
   hasValidScore,
 } from './utils/gradeCalculations.js';
-import { formatRelativeDays } from './utils/dateHelpers.js';
+import {
+  clearAppData,
+  createEmptyState,
+  loadAppData,
+  saveAppData,
+} from './utils/storage.js';
 
-const sampleState = createSampleData();
+// Sayfa başlık eşleşmeleri
+const PAGE_META = {
+  dashboard: {
+    title: 'Genel Bakış',
+    subtitle: 'Dönem ortalaman, yaklaşan etkinlikler ve ders hedeflerin tek panelde.',
+  },
+  courses: {
+    title: 'Derslerim',
+    subtitle: 'Derslerini ekle, düzenle, filtrele ve not detaylarını yönet.',
+  },
+  assessments: {
+    title: 'Takvim ve Etkinlikler',
+    subtitle: 'Vize, final, ödev, quiz ve proje tarihlerini tek ekranda takip et.',
+  },
+};
 
 export default function App() {
-  // Geçici test seçimleri
-  const [scaleId, setScaleId] = useState('classic_9');
-  const [averageMode, setAverageMode] = useState('weighted');
+  // Kalıcı uygulama verisi (ilk açılışta tek sefer okunur)
+  const [appData, setAppData] = useState(() => loadAppData());
+  const [activePage, setActivePage] = useState('dashboard');
+  const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
+  const [isClearDialogOpen, setIsClearDialogOpen] = useState(false);
+
+  // Veri değiştiğinde LocalStorage'a kaydet
+  useEffect(() => {
+    saveAppData(appData);
+  }, [appData]);
+
+  const { settings, courses, assessments } = appData;
+  const activeScale = getGradingScaleById(settings.gradingScaleId);
 
   const summary = calculateTermSummary(
-    sampleState.courses,
-    sampleState.assessments,
-    scaleId,
-    averageMode
+    courses,
+    assessments,
+    settings.gradingScaleId,
+    settings.averageMode
   );
 
-  // 0 ve null ayrımı doğrulaması
-  const zeroCheck = hasValidScore(0);
-  const nullCheck = hasValidScore(null);
+  const courseIds = new Set(courses.map((course) => course.id));
+  const upcomingCount = assessments.filter(
+    (item) => courseIds.has(item.courseId) && !hasValidScore(item.score)
+  ).length;
+
+  const hasData = courses.length > 0 || assessments.length > 0;
+  const currentMeta = PAGE_META[activePage] || PAGE_META.dashboard;
+
+  // Ayar güncelleme
+  function handleScaleChange(scaleId) {
+    setAppData((prev) => ({
+      ...prev,
+      settings: {
+        ...prev.settings,
+        gradingScaleId: scaleId,
+      },
+    }));
+  }
+
+  function handleAverageModeChange(mode) {
+    setAppData((prev) => ({
+      ...prev,
+      settings: {
+        ...prev.settings,
+        averageMode: mode,
+      },
+    }));
+  }
+
+  // Örnek veri yükleme
+  function handleLoadSample() {
+    setAppData(createSampleData());
+    setActivePage('dashboard');
+  }
+
+  // Tüm verileri sıfırlama
+  function handleConfirmClear() {
+    clearAppData();
+    setAppData(createEmptyState());
+    setIsClearDialogOpen(false);
+    setActivePage('dashboard');
+  }
 
   return (
-    <main className="stage-preview">
-      <section className="stage-card">
-        <header className="stage-header">
-          <span className="stage-badge">Aşama 2 · Hesaplama Motoru Testi</span>
-          <h1>StudyRota</h1>
-          <p>
-            0 geçerli not mu? {zeroCheck ? 'Evet' : 'Hayır'} · null geçerli not
-            mu? {nullCheck ? 'Evet' : 'Hayır'}
-          </p>
-        </header>
+    <div className="app-shell">
+      <Sidebar
+        activePage={activePage}
+        onNavigate={setActivePage}
+        stats={{ courseCount: courses.length, upcomingCount }}
+        isOpen={isMobileMenuOpen}
+        onClose={() => setIsMobileMenuOpen(false)}
+        onLoadSample={handleLoadSample}
+        onRequestClear={() => setIsClearDialogOpen(true)}
+        hasData={hasData}
+      />
 
-        <div className="stage-body">
-          <div style={{ display: 'flex', gap: 12, flexWrap: 'wrap', marginBottom: 20 }}>
-            <select
-              value={scaleId}
-              onChange={(event) => setScaleId(event.target.value)}
-            >
-              {GRADING_SCALES.map((scale) => (
-                <option key={scale.id} value={scale.id}>
-                  {scale.name}
-                </option>
-              ))}
-            </select>
+      <div className="app-main">
+        <TopBar
+          title={currentMeta.title}
+          subtitle={currentMeta.subtitle}
+          gradingScaleId={settings.gradingScaleId}
+          onScaleChange={handleScaleChange}
+          averageMode={settings.averageMode}
+          onAverageModeChange={handleAverageModeChange}
+          onOpenMobileMenu={() => setIsMobileMenuOpen(true)}
+        />
 
-            <select
-              value={averageMode}
-              onChange={(event) => setAverageMode(event.target.value)}
-            >
-              <option value="weighted">Kredi Ağırlıklı</option>
-              <option value="arithmetic">Aritmetik</option>
-            </select>
-          </div>
+        <main className="page-content">
+          {!hasData ? (
+            <EmptyState
+              title="Henüz kayıtlı dersin yok"
+              description="Bir sonraki aşamada kendi derslerini ekleyebileceksin. Şimdilik arayüz kabuğunu ve hesaplama özetini görmek için örnek dönem verisini yükleyebilirsin."
+              actionLabel="Örnek Dönem Verisi Yükle"
+              onAction={handleLoadSample}
+            />
+          ) : (
+            <>
+              <div className="info-strip">
+                Aktif ölçek: <strong>{activeScale.name}</strong> —{' '}
+                {activeScale.note}
+              </div>
 
-          <p className="stage-note tabular-nums">
-            Dönem Ort: {summary.termAverage} / 100 · 4’lük: {summary.termGpa} ·
-            Harf: {summary.termLetter?.letter} · Hedef Altı:{' '}
-            {summary.belowTargetCount} ders
-          </p>
+              <section className="stats-grid">
+                <StatCard
+                  label="Toplam Ders"
+                  value={summary.courseCount}
+                  subtitle={`${summary.totalCredits} toplam kredi`}
+                  tone="primary"
+                />
+                <StatCard
+                  label="Dönem Ortalaması"
+                  value={summary.termAverage !== null ? summary.termAverage : '—'}
+                  subtitle={
+                    summary.termGpa !== null
+                      ? `4’lük sistem: ${summary.termGpa}`
+                      : 'Henüz not girilmedi'
+                  }
+                  tone="success"
+                  meta={
+                    summary.termLetter && (
+                      <StatusBadge tone={summary.termLetter.status} size="sm">
+                        {summary.termLetter.letter}
+                      </StatusBadge>
+                    )
+                  }
+                />
+                <StatCard
+                  label="Bekleyen Etkinlik"
+                  value={upcomingCount}
+                  subtitle={`Toplam ${summary.totalAssessments} kayıt`}
+                  tone="warning"
+                />
+                <StatCard
+                  label="Hedef Altı Ders"
+                  value={summary.belowTargetCount}
+                  subtitle={`${summary.gradedCourseCount} notlu ders üzerinden`}
+                  tone={summary.belowTargetCount > 0 ? 'danger' : 'success'}
+                />
+              </section>
 
-          <div style={{ display: 'grid', gap: 10 }}>
-            {sampleState.courses.map((course) => {
-              const items = sampleState.assessments.filter(
-                (item) => item.courseId === course.id
-              );
-              const metrics = calculateCourseMetrics(course, items, scaleId);
-              const nextExam = items.find((item) => !hasValidScore(item.score));
-
-              return (
-                <div key={course.id} className="swatch">
-                  <div className="swatch-name">
-                    {course.code} — {course.name}
+              <section className="panel-card">
+                <div className="panel-header">
+                  <div>
+                    <h2 className="panel-title">{currentMeta.title} — Aşama 3 Önizleme</h2>
+                    <p className="panel-subtitle">
+                      Sayfa geçişleri, ortak bileşenler ve LocalStorage kaydı hazır. Aşama 4’te Ders Yönetimi (CRUD, arama ve filtreleme) ekranını kuracağız.
+                    </p>
                   </div>
-                  <div className="swatch-hex tabular-nums">
-                    Ort: {metrics.weightedAverage} ({metrics.gradeInfo?.letter}) ·
-                    Ağırlık: %{metrics.totalWeight} ({metrics.weightStatus}) ·
-                    Hedef {course.targetScore} için gereken:{' '}
-                    {metrics.targetAnalysis.requiredScore ?? '-'} · Sıradaki:{' '}
-                    {nextExam ? formatRelativeDays(nextExam.dueDate) : 'Yok'}
-                  </div>
+                  <StatusBadge tone="primary">Aşama 3 Hazır</StatusBadge>
                 </div>
-              );
-            })}
-          </div>
-        </div>
-      </section>
-    </main>
+
+                <ProgressBar
+                  label="Tamamlanan değerlendirmeler"
+                  value={summary.completedAssessments}
+                  max={summary.totalAssessments || 1}
+                  valueLabel={`${summary.completedAssessments} / ${summary.totalAssessments}`}
+                  tone="primary"
+                />
+              </section>
+            </>
+          )}
+        </main>
+      </div>
+
+      <ConfirmDialog
+        isOpen={isClearDialogOpen}
+        title="Tüm veriler silinecek"
+        message="Kayıtlı tüm derslerin ve değerlendirme bileşenlerin tarayıcı hafızasından kalıcı olarak kaldırılacak."
+        detail={`${courses.length} ders ve ${assessments.length} değerlendirme kaydı silinecek.`}
+        confirmLabel="Evet, Sıfırla"
+        cancelLabel="Vazgeç"
+        tone="danger"
+        onConfirm={handleConfirmClear}
+        onCancel={() => setIsClearDialogOpen(false)}
+      />
+    </div>
   );
 }

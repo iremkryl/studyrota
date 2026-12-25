@@ -16,7 +16,7 @@ export function roundTo(value, decimals = 2) {
 export function convertScoreToGrade(score, scaleId) {
   if (!hasValidScore(score)) return null;
 
-  const clampedScore = Math.max(0, Math.min(100, score));
+  const clampedScore = roundTo(Math.max(0, Math.min(100, score)), 2);
   const scale = getGradingScaleById(scaleId);
   const matched =
     scale.grades.find((item) => clampedScore >= item.minScore) ||
@@ -36,12 +36,13 @@ function analyzeTarget(targetScore, earnedPoints, completedWeight) {
   }
 
   if (completedWeight >= 100) {
-    return {
-      status: earnedPoints >= targetScore ? 'achieved_final' : 'missed_final',
-      requiredScore: earnedPoints >= targetScore ? 0 : null,
-      maxPossibleScore: roundTo(earnedPoints, 1),
-    };
-  }
+      const finalEarned = roundTo(earnedPoints, 2);
+      return {
+        status: finalEarned >= targetScore ? 'achieved_final' : 'missed_final',
+        requiredScore: finalEarned >= targetScore ? 0 : null,
+        maxPossibleScore: roundTo(finalEarned, 1),
+      };
+    }
 
   const remainingFraction = (100 - completedWeight) / 100;
   const neededRaw = (targetScore - earnedPoints) / remainingFraction;
@@ -91,9 +92,13 @@ export function calculateCourseMetrics(course, courseAssessments, scaleId) {
     }
   }
 
-  const weightedAverage =
+  // Harf notundan önce yuvarlama
+  const rawWeightedAverage =
     completedWeight > 0 ? (earnedPoints / completedWeight) * 100 : null;
-  const arithmeticAverage = completedCount > 0 ? scoreSum / completedCount : null;
+  const weightedAverage =
+    rawWeightedAverage !== null ? roundTo(rawWeightedAverage, 2) : null;
+  const arithmeticAverage =
+    completedCount > 0 ? roundTo(scoreSum / completedCount, 2) : null;
   const gradeInfo =
     weightedAverage !== null
       ? convertScoreToGrade(weightedAverage, scaleId)
@@ -122,8 +127,8 @@ export function calculateCourseMetrics(course, courseAssessments, scaleId) {
     completedWeight: roundTo(completedWeight, 1),
     remainingWeight: roundTo(remainingWeight, 1),
     earnedPoints: roundTo(earnedPoints, 2),
-    weightedAverage: roundTo(weightedAverage, 2),
-    arithmeticAverage: roundTo(arithmeticAverage, 2),
+    weightedAverage,
+    arithmeticAverage,
     gradeInfo,
     weightStatus,
     targetAnalysis,
