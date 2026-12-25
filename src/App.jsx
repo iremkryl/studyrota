@@ -7,11 +7,12 @@ import StatusBadge from './components/common/StatusBadge.jsx';
 import ConfirmDialog from './components/common/ConfirmDialog.jsx';
 import EmptyState from './components/common/EmptyState.jsx';
 import CourseFormModal from './components/courses/CourseFormModal.jsx';
+import AssessmentFormModal from './components/assessments/AssessmentFormModal.jsx';
 import CoursesPage from './pages/CoursesPage.jsx';
+import CourseDetailPage from './pages/CourseDetailPage.jsx';
 import { getGradingScaleById } from './constants/gradingScales.js';
 import { createSampleData } from './constants/sampleData.js';
 import {
-  calculateCourseMetrics,
   calculateTermSummary,
   hasValidScore,
 } from './utils/gradeCalculations.js';
@@ -50,11 +51,18 @@ export default function App() {
   const [selectedCourseId, setSelectedCourseId] = useState(null);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
 
-  // Pencere durumları
+  // Ders pencere durumları
   const [isClearDialogOpen, setIsClearDialogOpen] = useState(false);
   const [isCourseModalOpen, setIsCourseModalOpen] = useState(false);
   const [editingCourse, setEditingCourse] = useState(null);
   const [courseToDelete, setCourseToDelete] = useState(null);
+
+  // Değerlendirme pencere durumları
+  const [isAssessmentModalOpen, setIsAssessmentModalOpen] = useState(false);
+  const [editingAssessment, setEditingAssessment] = useState(null);
+  const [assessmentDefaultCourseId, setAssessmentDefaultCourseId] = useState(null);
+  const [lockAssessmentCourse, setLockAssessmentCourse] = useState(false);
+  const [assessmentToDelete, setAssessmentToDelete] = useState(null);
 
   // Veri değiştiğinde LocalStorage'a kaydet
   useEffect(() => {
@@ -88,7 +96,6 @@ export default function App() {
         }
       : PAGE_META[activePage] || PAGE_META.dashboard;
 
-  // Silinecek derse bağlı değerlendirme sayısı
   const linkedAssessmentCount = courseToDelete
     ? assessments.filter((item) => item.courseId === courseToDelete.id).length
     : 0;
@@ -127,7 +134,7 @@ export default function App() {
     setActivePage('courseDetail');
   }
 
-  // Ders ekleme ve düzenleme akışı
+  // Ders ekleme ve güncelleme
   function handleOpenNewCourseModal() {
     setEditingCourse(null);
     setIsCourseModalOpen(true);
@@ -192,6 +199,68 @@ export default function App() {
     setCourseToDelete(null);
   }
 
+  // Değerlendirme ekleme ve güncelleme
+  function handleOpenNewAssessmentModal(courseId = null, lockCourse = false) {
+    setEditingAssessment(null);
+    setAssessmentDefaultCourseId(courseId || (courses[0] ? courses[0].id : null));
+    setLockAssessmentCourse(lockCourse);
+    setIsAssessmentModalOpen(true);
+  }
+
+  function handleOpenEditAssessmentModal(assessment, lockCourse = false) {
+    setEditingAssessment(assessment);
+    setAssessmentDefaultCourseId(assessment.courseId);
+    setLockAssessmentCourse(lockCourse);
+    setIsAssessmentModalOpen(true);
+  }
+
+  function handleCloseAssessmentModal() {
+    setIsAssessmentModalOpen(false);
+    setEditingAssessment(null);
+    setAssessmentDefaultCourseId(null);
+    setLockAssessmentCourse(false);
+  }
+
+  function handleSaveAssessment(formValues) {
+    const now = new Date().toISOString();
+
+    if (editingAssessment) {
+      setAppData((prev) => ({
+        ...prev,
+        assessments: prev.assessments.map((item) =>
+          item.id === editingAssessment.id
+            ? { ...item, ...formValues, updatedAt: now }
+            : item
+        ),
+      }));
+    } else {
+      const newAssessment = {
+        id: generateId('asm'),
+        ...formValues,
+        createdAt: now,
+        updatedAt: now,
+      };
+      setAppData((prev) => ({
+        ...prev,
+        assessments: [...prev.assessments, newAssessment],
+      }));
+    }
+
+    handleCloseAssessmentModal();
+  }
+
+  // Tekil değerlendirme silme
+  function handleConfirmDeleteAssessment() {
+    if (!assessmentToDelete) return;
+
+    const deletedId = assessmentToDelete.id;
+    setAppData((prev) => ({
+      ...prev,
+      assessments: prev.assessments.filter((item) => item.id !== deletedId),
+    }));
+    setAssessmentToDelete(null);
+  }
+
   // Örnek veri yükleme
   function handleLoadSample() {
     setAppData(createSampleData());
@@ -209,8 +278,19 @@ export default function App() {
   }
 
   // Üst çubuk aksiyonu
-  const topBarActions =
-    activePage === 'courses' || activePage === 'dashboard' ? (
+  let topBarActions = null;
+  if (activePage === 'courseDetail' && selectedCourse) {
+    topBarActions = (
+      <button
+        type="button"
+        className="btn btn-primary btn-sm"
+        onClick={() => handleOpenNewAssessmentModal(selectedCourse.id, true)}
+      >
+        + Bileşen Ekle
+      </button>
+    );
+  } else if (activePage === 'courses' || activePage === 'dashboard') {
+    topBarActions = (
       <button
         type="button"
         className="btn btn-primary btn-sm"
@@ -218,7 +298,8 @@ export default function App() {
       >
         + Yeni Ders Ekle
       </button>
-    ) : null;
+    );
+  }
 
   // Aktif sayfa içeriği
   function renderMainContent() {
@@ -241,44 +322,24 @@ export default function App() {
       const courseAssessments = assessments.filter(
         (item) => item.courseId === selectedCourse.id
       );
-      const metrics = calculateCourseMetrics(
-        selectedCourse,
-        courseAssessments,
-        settings.gradingScaleId
-      );
 
       return (
-        <section className="panel-card">
-          <div className="panel-header">
-            <div>
-              <h2 className="panel-title">
-                {selectedCourse.code} — {selectedCourse.name}
-              </h2>
-              <p className="panel-subtitle">
-                Mevcut ağırlıklı ortalama:{' '}
-                {metrics.weightedAverage !== null
-                  ? `${metrics.weightedAverage} (${metrics.gradeInfo?.letter})`
-                  : 'Henüz not yok'}{' '}
-                · {courseAssessments.length} değerlendirme kaydı.
-              </p>
-            </div>
-            <StatusBadge tone="primary">Aşama 5’te Tamamlanacak</StatusBadge>
-          </div>
-          <p className="course-target-note">
-            Bir sonraki aşamada bu ekrandan vize, final, ödev, quiz ve proje
-            ekleme/güncelleme/silme ile canlı hedef not hesaplayıcısını
-            ekleyeceğiz.
-          </p>
-          <div className="modal-actions" style={{ justifyContent: 'flex-start' }}>
-            <button
-              type="button"
-              className="btn btn-secondary btn-sm"
-              onClick={() => handleNavigate('courses')}
-            >
-              ← Derslere Dön
-            </button>
-          </div>
-        </section>
+        <CourseDetailPage
+          key={`${selectedCourse.id}-${selectedCourse.targetScore}`}
+          course={selectedCourse}
+          assessments={courseAssessments}
+          gradingScaleId={settings.gradingScaleId}
+          onBack={() => handleNavigate('courses')}
+          onEditCourse={handleOpenEditCourseModal}
+          onDeleteCourse={setCourseToDelete}
+          onAddAssessment={(courseId) =>
+            handleOpenNewAssessmentModal(courseId, true)
+          }
+          onEditAssessment={(assessment) =>
+            handleOpenEditAssessmentModal(assessment, true)
+          }
+          onDeleteAssessment={setAssessmentToDelete}
+        />
       );
     }
 
@@ -306,7 +367,6 @@ export default function App() {
             label="Toplam Ders"
             value={summary.courseCount}
             subtitle={`${summary.totalCredits} toplam kredi`}
-            tone="primary"
           />
           <StatCard
             label="Dönem Ortalaması"
@@ -316,7 +376,6 @@ export default function App() {
                 ? `4’lük sistem: ${summary.termGpa}`
                 : 'Henüz not girilmedi'
             }
-            tone="success"
             meta={
               summary.termLetter && (
                 <StatusBadge tone={summary.termLetter.status} size="sm">
@@ -329,13 +388,12 @@ export default function App() {
             label="Bekleyen Etkinlik"
             value={upcomingCount}
             subtitle={`Toplam ${summary.totalAssessments} kayıt`}
-            tone="warning"
           />
           <StatCard
             label="Hedef Altı Ders"
             value={summary.belowTargetCount}
             subtitle={`${summary.gradedCourseCount} notlu ders üzerinden`}
-            tone={summary.belowTargetCount > 0 ? 'danger' : 'success'}
+            tone={summary.belowTargetCount > 0 ? 'danger' : 'default'}
           />
         </section>
 
@@ -348,9 +406,8 @@ export default function App() {
                   : 'Genel Bakış — Önizleme'}
               </h2>
               <p className="panel-subtitle">
-                Ders yönetimi hazır. Sol menüden Derslerim sayfasına geçerek
-                ekleme, düzenleme, arama, filtreleme ve kademeli silmeyi hemen
-                kullanabilirsin.
+                Ders yönetimi ve ders detay ekranları hazır. Aşama 6’da
+                Dashboard özeti ve Takvim sayfasını tamamlayacağız.
               </p>
             </div>
             <button
@@ -412,6 +469,23 @@ export default function App() {
         />
       )}
 
+      {isAssessmentModalOpen && courses.length > 0 && (
+        <AssessmentFormModal
+          key={
+            editingAssessment
+              ? editingAssessment.id
+              : `new-asm-${assessmentDefaultCourseId || 'any'}`
+          }
+          initialAssessment={editingAssessment}
+          courses={courses}
+          existingAssessments={assessments}
+          defaultCourseId={assessmentDefaultCourseId}
+          lockCourse={lockAssessmentCourse}
+          onSave={handleSaveAssessment}
+          onClose={handleCloseAssessmentModal}
+        />
+      )}
+
       <ConfirmDialog
         isOpen={Boolean(courseToDelete)}
         title="Dersi silmek istediğine emin misin?"
@@ -430,6 +504,22 @@ export default function App() {
         tone="danger"
         onConfirm={handleConfirmDeleteCourse}
         onCancel={() => setCourseToDelete(null)}
+      />
+
+      <ConfirmDialog
+        isOpen={Boolean(assessmentToDelete)}
+        title="Değerlendirmeyi silmek istediğine emin misin?"
+        message={
+          assessmentToDelete
+            ? `${assessmentToDelete.title} (%${assessmentToDelete.weight}) kaydı silinecek.`
+            : ''
+        }
+        detail="Ders ortalaması ve hedef not hesabı bu işlemden sonra otomatik güncellenecek."
+        confirmLabel="Kaydı Sil"
+        cancelLabel="Vazgeç"
+        tone="danger"
+        onConfirm={handleConfirmDeleteAssessment}
+        onCancel={() => setAssessmentToDelete(null)}
       />
 
       <ConfirmDialog
