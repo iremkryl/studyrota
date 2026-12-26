@@ -1,21 +1,15 @@
 import { useEffect, useState } from 'react';
 import Sidebar from './components/layout/Sidebar.jsx';
 import TopBar from './components/layout/TopBar.jsx';
-import StatCard from './components/common/StatCard.jsx';
-import ProgressBar from './components/common/ProgressBar.jsx';
-import StatusBadge from './components/common/StatusBadge.jsx';
 import ConfirmDialog from './components/common/ConfirmDialog.jsx';
-import EmptyState from './components/common/EmptyState.jsx';
 import CourseFormModal from './components/courses/CourseFormModal.jsx';
 import AssessmentFormModal from './components/assessments/AssessmentFormModal.jsx';
+import DashboardPage from './pages/DashboardPage.jsx';
 import CoursesPage from './pages/CoursesPage.jsx';
 import CourseDetailPage from './pages/CourseDetailPage.jsx';
-import { getGradingScaleById } from './constants/gradingScales.js';
+import AssessmentsPage from './pages/AssessmentsPage.jsx';
 import { createSampleData } from './constants/sampleData.js';
-import {
-  calculateTermSummary,
-  hasValidScore,
-} from './utils/gradeCalculations.js';
+import { hasValidScore } from './utils/gradeCalculations.js';
 import { generateId } from './utils/idGenerator.js';
 import {
   clearAppData,
@@ -26,22 +20,10 @@ import {
 
 // Sayfa başlık eşleşmeleri
 const PAGE_META = {
-  dashboard: {
-    title: 'Genel Bakış',
-    subtitle: 'Dönem ortalaman, yaklaşan etkinlikler ve ders hedeflerin tek panelde.',
-  },
-  courses: {
-    title: 'Derslerim',
-    subtitle: 'Derslerini ekle, düzenle, filtrele ve not detaylarını yönet.',
-  },
-  courseDetail: {
-    title: 'Ders Detayı',
-    subtitle: 'Değerlendirme bileşenleri ve canlı hedef not hesabı.',
-  },
-  assessments: {
-    title: 'Takvim ve Etkinlikler',
-    subtitle: 'Vize, final, ödev, quiz ve proje tarihlerini tek ekranda takip et.',
-  },
+  dashboard: { title: 'Genel Bakış', subtitle: '' },
+  courses: { title: 'Derslerim', subtitle: '' },
+  courseDetail: { title: 'Ders Detayı', subtitle: '' },
+  assessments: { title: 'Takvim', subtitle: '' },
 };
 
 export default function App() {
@@ -70,15 +52,6 @@ export default function App() {
   }, [appData]);
 
   const { settings, courses, assessments } = appData;
-  const activeScale = getGradingScaleById(settings.gradingScaleId);
-
-  const summary = calculateTermSummary(
-    courses,
-    assessments,
-    settings.gradingScaleId,
-    settings.averageMode
-  );
-
   const courseIds = new Set(courses.map((course) => course.id));
   const upcomingCount = assessments.filter(
     (item) => courseIds.has(item.courseId) && !hasValidScore(item.score)
@@ -201,8 +174,12 @@ export default function App() {
 
   // Değerlendirme ekleme ve güncelleme
   function handleOpenNewAssessmentModal(courseId = null, lockCourse = false) {
+    if (courses.length === 0) {
+      handleOpenNewCourseModal();
+      return;
+    }
     setEditingAssessment(null);
-    setAssessmentDefaultCourseId(courseId || (courses[0] ? courses[0].id : null));
+    setAssessmentDefaultCourseId(courseId || courses[0].id);
     setLockAssessmentCourse(lockCourse);
     setIsAssessmentModalOpen(true);
   }
@@ -249,6 +226,19 @@ export default function App() {
     handleCloseAssessmentModal();
   }
 
+  // Hızlı not kaydetme
+  function handleQuickScoreSave(assessmentId, score) {
+    const now = new Date().toISOString();
+    setAppData((prev) => ({
+      ...prev,
+      assessments: prev.assessments.map((item) =>
+        item.id === assessmentId
+          ? { ...item, score, updatedAt: now }
+          : item
+      ),
+    }));
+  }
+
   // Tekil değerlendirme silme
   function handleConfirmDeleteAssessment() {
     if (!assessmentToDelete) return;
@@ -287,6 +277,16 @@ export default function App() {
         onClick={() => handleOpenNewAssessmentModal(selectedCourse.id, true)}
       >
         + Bileşen Ekle
+      </button>
+    );
+  } else if (activePage === 'assessments' && courses.length > 0) {
+    topBarActions = (
+      <button
+        type="button"
+        className="btn btn-primary btn-sm"
+        onClick={() => handleOpenNewAssessmentModal(null, false)}
+      >
+        + Etkinlik Ekle
       </button>
     );
   } else if (activePage === 'courses' || activePage === 'dashboard') {
@@ -339,95 +339,42 @@ export default function App() {
             handleOpenEditAssessmentModal(assessment, true)
           }
           onDeleteAssessment={setAssessmentToDelete}
+          onQuickScoreSave={handleQuickScoreSave}
         />
       );
     }
 
-    if (!hasData) {
+    if (activePage === 'assessments') {
       return (
-        <EmptyState
-          title="Henüz kayıtlı dersin yok"
-          description="Kendi derslerini ekleyerek başlayabilir ya da paneli dolu görmek için örnek dönem verisini yükleyebilirsin."
-          actionLabel="+ İlk Dersini Ekle"
-          onAction={handleOpenNewCourseModal}
-          secondaryLabel="Örnek Dönem Verisi Yükle"
-          onSecondaryAction={handleLoadSample}
+        <AssessmentsPage
+          courses={courses}
+          assessments={assessments}
+          gradingScaleId={settings.gradingScaleId}
+          onAddCourse={handleOpenNewCourseModal}
+          onAddAssessment={() => handleOpenNewAssessmentModal(null, false)}
+          onEditAssessment={(assessment) =>
+            handleOpenEditAssessmentModal(assessment, false)
+          }
+          onDeleteAssessment={setAssessmentToDelete}
+          onQuickScoreSave={handleQuickScoreSave}
+          onOpenCourseDetail={handleOpenCourseDetail}
+          onLoadSample={handleLoadSample}
         />
       );
     }
 
     return (
-      <>
-        <div className="info-strip">
-          Aktif ölçek: <strong>{activeScale.name}</strong> — {activeScale.note}
-        </div>
-
-        <section className="stats-grid">
-          <StatCard
-            label="Toplam Ders"
-            value={summary.courseCount}
-            subtitle={`${summary.totalCredits} toplam kredi`}
-          />
-          <StatCard
-            label="Dönem Ortalaması"
-            value={summary.termAverage !== null ? summary.termAverage : '—'}
-            subtitle={
-              summary.termGpa !== null
-                ? `4’lük sistem: ${summary.termGpa}`
-                : 'Henüz not girilmedi'
-            }
-            meta={
-              summary.termLetter && (
-                <StatusBadge tone={summary.termLetter.status} size="sm">
-                  {summary.termLetter.letter}
-                </StatusBadge>
-              )
-            }
-          />
-          <StatCard
-            label="Bekleyen Etkinlik"
-            value={upcomingCount}
-            subtitle={`Toplam ${summary.totalAssessments} kayıt`}
-          />
-          <StatCard
-            label="Hedef Altı Ders"
-            value={summary.belowTargetCount}
-            subtitle={`${summary.gradedCourseCount} notlu ders üzerinden`}
-            tone={summary.belowTargetCount > 0 ? 'danger' : 'default'}
-          />
-        </section>
-
-        <section className="panel-card">
-          <div className="panel-header">
-            <div>
-              <h2 className="panel-title">
-                {activePage === 'assessments'
-                  ? 'Takvim ve Etkinlikler — Sıradaki Aşama'
-                  : 'Genel Bakış — Önizleme'}
-              </h2>
-              <p className="panel-subtitle">
-                Ders yönetimi ve ders detay ekranları hazır. Aşama 6’da
-                Dashboard özeti ve Takvim sayfasını tamamlayacağız.
-              </p>
-            </div>
-            <button
-              type="button"
-              className="btn btn-secondary btn-sm"
-              onClick={() => handleNavigate('courses')}
-            >
-              Derslerime Git →
-            </button>
-          </div>
-
-          <ProgressBar
-            label="Tamamlanan değerlendirmeler"
-            value={summary.completedAssessments}
-            max={summary.totalAssessments || 1}
-            valueLabel={`${summary.completedAssessments} / ${summary.totalAssessments}`}
-            tone="primary"
-          />
-        </section>
-      </>
+      <DashboardPage
+        courses={courses}
+        assessments={assessments}
+        gradingScaleId={settings.gradingScaleId}
+        averageMode={settings.averageMode}
+        onAddCourse={handleOpenNewCourseModal}
+        onAddAssessment={() => handleOpenNewAssessmentModal(null, false)}
+        onOpenCourseDetail={handleOpenCourseDetail}
+        onNavigate={handleNavigate}
+        onLoadSample={handleLoadSample}
+      />
     );
   }
 

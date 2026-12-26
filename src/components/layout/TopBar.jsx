@@ -47,7 +47,7 @@ export default function TopBar({
         </label>
 
         <label className="compact-select">
-          <span>Dönem Hesabı</span>
+          <span>Hesap</span>
           <select
             value={averageMode}
             onChange={(event) => onAverageModeChange(event.target.value)}

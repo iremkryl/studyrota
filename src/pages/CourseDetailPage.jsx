@@ -104,18 +104,18 @@ export default function CourseDetailPage({
     }
   }
 
-  // Ağırlık durumu metni
-  let weightTone = 'success';
-  let weightMessage = 'Toplam tanımlı ağırlık %100. Hesaplamalar eksiksiz.';
+  // Ağırlık durumu metni (sadece %100 değilse gösterilir)
+  let weightTone = 'warning';
+  let weightMessage = '';
   if (metrics.weightStatus === 'under') {
     weightTone = 'warning';
-    weightMessage = `Tanımlı toplam ağırlık %${metrics.totalWeight}. %${roundTo(
+    weightMessage = `Toplam ağırlık %${metrics.totalWeight} (%${roundTo(
       100 - metrics.totalWeight,
       1
-    )} eksik bileşen var.`;
+    )} eksik).`;
   } else if (metrics.weightStatus === 'over') {
     weightTone = 'danger';
-    weightMessage = `Tanımlı toplam ağırlık %${metrics.totalWeight} (%100’ü aşıyor). Bileşen ağırlıklarını gözden geçir.`;
+    weightMessage = `Toplam ağırlık %${metrics.totalWeight} (%100'ü aşıyor).`;
   }
 
   return (
@@ -206,10 +206,12 @@ export default function CourseDetailPage({
           />
         </div>
       </section>
-
-      <div className={`detail-weight-notice notice-${weightTone}`}>
-        {weightMessage}
-      </div>
+      
+      {weightMessage && (
+        <div className={`detail-weight-notice notice-${weightTone}`}>
+          {weightMessage}
+        </div>
+      )}
 
       <section className="stats-grid">
         <StatCard

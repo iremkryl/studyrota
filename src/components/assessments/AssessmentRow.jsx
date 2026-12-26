@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import StatusBadge from '../common/StatusBadge.jsx';
 import { getAssessmentTypeMeta } from '../../constants/assessmentTypes.js';
 import { getCourseColorHex } from '../../constants/courseOptions.js';
@@ -25,7 +26,7 @@ function getDateBadgeMeta(status, dueDate) {
       return { label: formatRelativeDays(dueDate), tone: 'info' };
     case 'unscheduled':
     default:
-      return { label: 'Tarih Yok', tone: 'info' };
+      return { label: '--', tone: 'info' };
   }
 }
 
@@ -37,7 +38,13 @@ export default function AssessmentRow({
   gradingScaleId,
   onEdit,
   onDelete,
+  onQuickScoreSave,
+  onOpenCourse,
 }) {
+  const [isQuickEditing, setIsQuickEditing] = useState(false);
+  const [quickScore, setQuickScore] = useState('');
+  const [quickError, setQuickError] = useState('');
+
   const typeMeta = getAssessmentTypeMeta(assessment.type);
   const scored = hasValidScore(assessment.score);
   const gradeInfo = scored
@@ -46,8 +53,50 @@ export default function AssessmentRow({
   const dueStatus = getDueDateStatus(assessment.dueDate, scored);
   const dateBadge = getDateBadgeMeta(dueStatus, assessment.dueDate);
 
+  // Hızlı not girişi başlatma
+  function handleStartQuickEdit() {
+    setQuickScore('');
+    setQuickError('');
+    setIsQuickEditing(true);
+  }
+
+  function handleCancelQuickEdit() {
+    setIsQuickEditing(false);
+    setQuickScore('');
+    setQuickError('');
+  }
+
+  function handleQuickSubmit(event) {
+    event.preventDefault();
+    const trimmed = quickScore.trim();
+    const parsed = Number(trimmed);
+
+    if (
+      trimmed === '' ||
+      Number.isNaN(parsed) ||
+      parsed < 0 ||
+      parsed > 100
+    ) {
+      setQuickError('0–100 girin');
+      return;
+    }
+
+    onQuickScoreSave(assessment.id, parsed);
+    setIsQuickEditing(false);
+    setQuickScore('');
+    setQuickError('');
+  }
+
+  function handleQuickKeyDown(event) {
+    if (event.key === 'Escape') {
+      handleCancelQuickEdit();
+    }
+  }
+
   return (
-    <div className={`assessment-row ${showCourse ? 'assessment-row-with-course' : ''}`}>
+    <div
+      className={`assessment-row ${showCourse ? 'assessment-row-with-course' : ''}`}
+    >
       <div className="assessment-main">
         <div className="assessment-title-line">
           <span className="assessment-title">{assessment.title}</span>
@@ -63,14 +112,30 @@ export default function AssessmentRow({
       {showCourse && course && (
         <div className="assessment-cell">
           <span className="cell-label">Ders</span>
-          <span className="course-inline-tag">
-            <span
-              className="color-dot"
-              style={{ backgroundColor: getCourseColorHex(course.colorToken) }}
-              aria-hidden="true"
-            />
-            {course.code}
-          </span>
+          {onOpenCourse ? (
+            <button
+              type="button"
+              className="course-inline-tag course-inline-btn"
+              onClick={() => onOpenCourse(course.id)}
+              title={`${course.code} detayına git`}
+            >
+              <span
+                className="color-dot"
+                style={{ backgroundColor: getCourseColorHex(course.colorToken) }}
+                aria-hidden="true"
+              />
+              {course.code}
+            </button>
+          ) : (
+            <span className="course-inline-tag">
+              <span
+                className="color-dot"
+                style={{ backgroundColor: getCourseColorHex(course.colorToken) }}
+                aria-hidden="true"
+              />
+              {course.code}
+            </span>
+          )}
         </div>
       )}
 
@@ -102,8 +167,58 @@ export default function AssessmentRow({
               </StatusBadge>
             )}
           </div>
+        ) : isQuickEditing ? (
+          <form
+            className="quick-score-form"
+            onSubmit={handleQuickSubmit}
+            noValidate
+          >
+            <input
+              type="number"
+              min="0"
+              max="100"
+              step="0.5"
+              className="quick-score-input tabular-nums"
+              value={quickScore}
+              onChange={(event) => {
+                setQuickScore(event.target.value);
+                if (quickError) setQuickError('');
+              }}
+              onKeyDown={handleQuickKeyDown}
+              placeholder="Not"
+              aria-label="Hızlı not girişi"
+              autoFocus
+            />
+            <div className="quick-score-actions">
+              <button type="submit" className="btn-text quick-save-btn">
+                Kaydet
+              </button>
+              <button
+                type="button"
+                className="btn-text quick-cancel-btn"
+                onClick={handleCancelQuickEdit}
+              >
+                İptal
+              </button>
+            </div>
+            {quickError && (
+              <span className="quick-score-error">{quickError}</span>
+            )}
+          </form>
         ) : (
-          <span className="text-muted">Bekleniyor</span>
+          <div className="quick-score-idle">
+            {onQuickScoreSave ? (
+              <button
+                type="button"
+                className="btn-text quick-score-trigger"
+                onClick={handleStartQuickEdit}
+              >
+                Not gir
+              </button>
+            ) : (
+              <span className="text-muted">—</span>
+            )}
+          </div>
         )}
       </div>
 

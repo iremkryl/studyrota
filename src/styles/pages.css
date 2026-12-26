@@ -687,4 +687,393 @@
   .course-card-footer {
     flex-wrap: wrap;
   }
+}/* Dashboard ve Takvim ek stilleri */
+.dashboard-page,
+.assessments-page {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.dashboard-info-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.dashboard-alert-box {
+  padding: 10px 14px;
+  border-radius: var(--radius-md);
+  background-color: var(--color-danger-soft);
+  border: 1px solid var(--color-danger-border);
+  color: var(--color-danger);
+  font-size: 13px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.dashboard-two-col {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr);
+  gap: 16px;
+  align-items: stretch;
+}
+
+.dashboard-quick-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.next-event-card {
+  display: flex;
+  flex-direction: column;
+}
+
+.next-event-body {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 12px 14px;
+  border-radius: var(--radius-md);
+  background-color: #f9fafb;
+  border: 1px solid var(--border-light);
+  flex: 1;
+}
+
+.next-event-top {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.next-event-title {
+  margin: 2px 0 0;
+  font-size: 17px;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.next-event-meta {
+  margin: 0;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+  font-size: 12.5px;
+  color: var(--text-secondary);
+}
+
+.next-event-footer {
+  margin-top: auto;
+  padding-top: 10px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.next-event-empty {
+  padding: 18px 14px;
+  border-radius: var(--radius-md);
+  background-color: #f9fafb;
+  border: 1px dashed var(--border-strong);
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 10px;
+}
+
+.upcoming-mini-list {
+  display: flex;
+  flex-direction: column;
+  border: 1px solid var(--border-light);
+  border-radius: var(--radius-md);
+  overflow: hidden;
+}
+
+.upcoming-mini-item {
+  width: 100%;
+  border: none;
+  border-bottom: 1px solid var(--border-light);
+  background-color: var(--bg-surface);
+  padding: 10px 12px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  text-align: left;
+  transition: background-color var(--transition-fast);
+}
+
+.upcoming-mini-item:last-child {
+  border-bottom: none;
+}
+
+.upcoming-mini-item:hover {
+  background-color: #f9fafb;
+}
+
+.upcoming-mini-main {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.upcoming-mini-title {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.upcoming-mini-sub {
+  font-size: 12px;
+  color: var(--text-muted);
+}
+
+.upcoming-mini-right {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+/* Ders bazlı ilerleme satırları */
+.course-progress-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.course-progress-item {
+  padding: 12px 14px;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border-light);
+  background-color: #f9fafb;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.course-progress-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.course-progress-left {
+  border: none;
+  background: transparent;
+  padding: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  text-align: left;
+}
+
+.course-progress-left:hover .course-progress-name {
+  color: var(--color-primary);
+  text-decoration: underline;
+}
+
+.course-code-text {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-secondary);
+}
+
+.course-progress-name {
+  font-size: 13.5px;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.course-progress-right {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.course-progress-score {
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.course-progress-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+  font-size: 12px;
+  color: var(--text-muted);
+}
+
+/* Etkinlik sekmeleri ve filtreleri */
+.status-tabs {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+  margin-bottom: 12px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--border-light);
+}
+
+.status-tab {
+  border: 1px solid var(--border-light);
+  background-color: var(--bg-surface);
+  color: var(--text-secondary);
+  border-radius: var(--radius-md);
+  padding: 6px 10px;
+  font-size: 12.5px;
+  font-weight: 500;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.status-tab:hover {
+  background-color: var(--bg-subtle);
+  color: var(--text-primary);
+}
+
+.status-tab-active {
+  background-color: var(--color-primary-soft);
+  border-color: #bfdbfe;
+  color: var(--color-primary-hover);
+  font-weight: 600;
+}
+
+.status-tab-count {
+  font-size: 11px;
+  padding: 1px 6px;
+  border-radius: var(--radius-sm);
+  background-color: var(--bg-subtle);
+  color: var(--text-secondary);
+}
+
+.status-tab-active .status-tab-count {
+  background-color: #dbeafe;
+  color: var(--color-primary-hover);
+}
+
+.assessment-filters-grid {
+  display: grid;
+  grid-template-columns: minmax(220px, 1.5fr) repeat(2, minmax(170px, 1fr));
+  gap: 10px;
+}
+
+.assessments-table-card {
+  padding: 0;
+  overflow: hidden;
+}
+
+.assessments-table-card .assessment-list {
+  border: none;
+  border-radius: 0;
+}
+
+.course-inline-btn {
+  border: none;
+  cursor: pointer;
+}
+
+.course-inline-btn:hover {
+  background-color: #e5e7eb;
+}
+
+/* Satır içi hızlı not girişi */
+.quick-score-idle {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+}
+
+.quick-score-trigger {
+  font-size: 12px;
+  padding: 0;
+}
+
+.quick-score-form {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.quick-score-input {
+  width: 78px;
+  border: 1px solid var(--color-primary);
+  border-radius: var(--radius-sm);
+  background-color: var(--bg-surface);
+  padding: 4px 6px;
+  font-size: 12.5px;
+}
+
+.quick-score-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.quick-save-btn {
+  font-size: 11.5px;
+  padding: 0;
+}
+
+.quick-cancel-btn {
+  font-size: 11.5px;
+  padding: 0;
+  color: var(--text-muted);
+}
+
+.quick-score-error {
+  font-size: 11px;
+  color: var(--color-danger);
+}
+
+@media (max-width: 1120px) {
+  .assessment-list-head-with-course {
+    display: none;
+  }
+
+  .assessment-row-with-course {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 10px;
+  }
+
+  .assessment-row-with-course .assessment-main,
+  .assessment-row-with-course .assessment-actions {
+    grid-column: 1 / -1;
+  }
+
+  .assessment-row-with-course .assessment-actions {
+    justify-content: flex-start;
+  }
+
+  .assessment-row-with-course .cell-label {
+    display: block;
+  }
+}
+
+@media (max-width: 960px) {
+  .dashboard-two-col {
+    grid-template-columns: 1fr;
+  }
+
+  .assessment-filters-grid {
+    grid-template-columns: 1fr;
+  }
 }

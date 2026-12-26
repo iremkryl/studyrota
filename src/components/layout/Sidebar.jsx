@@ -2,7 +2,7 @@
 const NAV_ITEMS = [
   { id: 'dashboard', label: 'Genel Bakış' },
   { id: 'courses', label: 'Derslerim' },
-  { id: 'assessments', label: 'Takvim ve Etkinlikler' },
+  { id: 'assessments', label: 'Takvim' },
 ];
 
 // Menü simgeleri
@@ -120,7 +120,7 @@ export default function Sidebar({
               onClose();
             }}
           >
-            Örnek Veri Yükle
+            Örnek Veri
           </button>
           {hasData && (
             <button
@@ -131,11 +131,11 @@ export default function Sidebar({
                 onClose();
               }}
             >
-              Tüm Verileri Sıfırla
+              Sıfırla
             </button>
           )}
           <p className="sidebar-storage-note">
-            Veriler tarayıcında (LocalStorage) saklanır.
+            Veriler tarayıcıda saklanır.
           </p>
         </div>
       </aside>
